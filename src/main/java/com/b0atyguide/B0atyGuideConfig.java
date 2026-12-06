@@ -347,6 +347,20 @@ public interface B0atyGuideConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "showBankButton",
+		name = "Bank button",
+		description =
+			"Show a green button at the top of the bank. Click it to see only the items the current bank needs. "
+				+ "It sits to the left of Quest Helper's quest items button. Needs Bank-number search.",
+		section = bankSection,
+		position = 5
+	)
+	default boolean showBankButton()
+	{
+		return true;
+	}
+
+	@ConfigItem(
 		keyName = "showSectionImages",
 		name = "Show bank setup images",
 		description =

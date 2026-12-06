@@ -31,6 +31,7 @@ import net.runelite.client.events.PluginMessage;
 
 import net.runelite.client.eventbus.EventBus;
 
+import com.b0atyguide.bank.GuideBankButton;
 import com.b0atyguide.bank.GuideBankTags;
 import com.b0atyguide.bank.SetupReminder;
 import com.b0atyguide.bank.ShopOverlay;
@@ -97,6 +98,7 @@ import net.runelite.api.coords.LocalPoint;
 import net.runelite.api.GameState;
 import net.runelite.api.Quest;
 import net.runelite.api.QuestState;
+import net.runelite.api.ScriptID;
 import net.runelite.api.Skill;
 import net.runelite.api.events.DecorativeObjectDespawned;
 import net.runelite.api.events.DecorativeObjectSpawned;
@@ -105,6 +107,7 @@ import net.runelite.api.events.GameObjectSpawned;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.ItemContainerChanged;
+import net.runelite.api.events.ScriptPostFired;
 import net.runelite.api.events.MenuOptionClicked;
 import net.runelite.api.events.VarbitChanged;
 import net.runelite.api.events.GroundObjectDespawned;
@@ -280,6 +283,9 @@ public class B0atyGuidePlugin extends Plugin
 	private GuideBankTags bankTags;
 
 	@Inject
+	private GuideBankButton bankButton;
+
+	@Inject
 	private WithdrawTracker withdrawTracker;
 
 	@Inject
@@ -395,6 +401,7 @@ public class B0atyGuidePlugin extends Plugin
 		overlayManager.remove(spellOverlay);
 		overlayManager.remove(shopOverlay);
 		overlayManager.remove(interfaceOverlay);
+		bankButton.remove();
 		if (navButton != null)
 		{
 			clientToolbar.removeNavigation(navButton);
@@ -624,6 +631,8 @@ public class B0atyGuidePlugin extends Plugin
 		if (!progressReady) { return; }
 		currentStep = step;
 		withdrawTracker.update(guide, step);
+		// Queued after the tracker's own update, so it reads the new bank.
+		clientThread.invokeLater(bankButton::refresh);
 		final Guide selectedGuide = guide;
 		clientThread.invokeLater(() ->
 		{
@@ -900,6 +909,7 @@ public class B0atyGuidePlugin extends Plugin
 			searchedObjects.clear();
 		});
 		withdrawTracker.update(guide, current);
+		clientThread.invokeLater(bankButton::refresh);
 		setupReminder.onBankChanged(progress.sectionOf(guide, current));
 		if (panel != null)
 		{
@@ -1417,6 +1427,16 @@ public class B0atyGuidePlugin extends Plugin
 		questCheckPending = true;
 	}
 
+	/** The bank laid itself out, so the bank button may need adding or lighting. */
+	@Subscribe
+	public void onScriptPostFired(ScriptPostFired event)
+	{
+		if (event.getScriptId() == ScriptID.BANKMAIN_FINISHBUILDING)
+		{
+			bankButton.refresh();
+		}
+	}
+
 	/** Resolve explicit guide-bank searches after Bank Tags' default-priority filter. */
 	@Subscribe(priority = -1)
 	public void onScriptCallbackEvent(net.runelite.api.events.ScriptCallbackEvent event)
@@ -1604,6 +1624,10 @@ public class B0atyGuidePlugin extends Plugin
 			{
 				bankTags.clear();
 			}
+		}
+		if ("registerBankTags".equals(event.getKey()) || "showBankButton".equals(event.getKey()))
+		{
+			clientThread.invokeLater(bankButton::refresh);
 		}
 		questCheckPending = true;
 		if ("showWorldMapPoint".equals(event.getKey()) || "highlightColor".equals(event.getKey()))

@@ -80,6 +80,12 @@ public class WithdrawTracker
 	private String sectionId;
 
 	/**
+	 * What to type in the bank search to see this bank's list, "bank27", or
+	 * null. Written and read on the client thread, like the lists above.
+	 */
+	private String bankTag;
+
+	/**
 	 * The last reading of what the player is carrying.
 	 *
 	 * <p>Volatile: written on the client thread, read from the event thread.
@@ -156,6 +162,7 @@ public class WithdrawTracker
 		questItems.clear();
 		questIds.clear();
 		sectionId = null;
+		bankTag = null;
 	}
 
 	/**
@@ -202,6 +209,12 @@ public class WithdrawTracker
 			return;
 		}
 		sectionId = section.getId();
+		if (!GuideBankTags.itemIds(section).isEmpty())
+		{
+			// Only a bank that asks for something: the button would show an
+			// empty bank otherwise.
+			bankTag = GuideBankTags.tagFor(section);
+		}
 
 		for (Step step : section.getSteps())
 		{
@@ -294,6 +307,12 @@ public class WithdrawTracker
 	public List<String> getUnidentified()
 	{
 		return Collections.unmodifiableList(unidentified);
+	}
+
+	/** The bank search for the current bank, such as "bank27", or null. */
+	public String getBankTag()
+	{
+		return bankTag;
 	}
 
 	/** The bank whose list this reflects, for the panel heading. */

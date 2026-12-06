@@ -28,7 +28,9 @@ it, and markers on the minimap and world map.
 One feature worth knowing about: you can search your bank for the bank number
 you are on. Typing `bank150` or `bank 150` in the bank search shows all the
 items that bank needs, as if they had been tagged. `bank #150` also works,
-and this search works with or without the Bank Tags plugin.
+and this search works with or without the Bank Tags plugin. The green button
+at the top of the bank runs the same search for the bank you are on. It sits
+to the left of Quest Helper's quest items button; click it again to close it.
 
 ![Searching a bank number in game](docs/bank-search.png)
 
