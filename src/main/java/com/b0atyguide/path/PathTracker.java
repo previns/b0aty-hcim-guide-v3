@@ -32,6 +32,7 @@ import com.b0atyguide.overlay.ApproachTracker;
 import com.b0atyguide.overlay.SceneTracker;
 import java.awt.Point;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import javax.inject.Inject;
@@ -46,6 +47,7 @@ import net.runelite.api.WorldView;
 import net.runelite.api.Constants;
 import net.runelite.api.ObjectComposition;
 import net.runelite.api.GameObject;
+import net.runelite.api.GroundObject;
 import net.runelite.api.Tile;
 import net.runelite.api.WallObject;
 import com.b0atyguide.overlay.SceneObjects;
@@ -996,7 +998,8 @@ public class PathTracker
 	/** Whether this object offers a way through. */
 	private boolean openable(TileObject object)
 	{
-		return offersAnyAction(object, PASSABLE_ACTIONS);
+		return offersAnyAction(object, object instanceof GroundObject
+			? GROUND_PASSABLE_ACTIONS : PASSABLE_ACTIONS);
 	}
 
 	/**
@@ -1073,6 +1076,11 @@ public class PathTracker
 		"Climb-through", "Climb-over", "Climb over", "Climb-under",
 		"Squeeze-through", "Squeeze-past", "Jump-over", "Jump over", "Cross",
 	};
+
+	// A floor hatch can open to a cellar while the wall beside it stays solid.
+	private static final String[] GROUND_PASSABLE_ACTIONS = Arrays.stream(PASSABLE_ACTIONS)
+		.filter(verb -> !"Open".equals(verb))
+		.toArray(String[]::new);
 
 	/**
 	 * The ways through, cached until the scene changes.
