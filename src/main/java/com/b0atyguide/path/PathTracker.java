@@ -34,6 +34,7 @@ import java.awt.Point;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import net.runelite.api.Client;
@@ -46,6 +47,7 @@ import net.runelite.api.WorldView;
 import net.runelite.api.Constants;
 import net.runelite.api.ObjectComposition;
 import net.runelite.api.GameObject;
+import net.runelite.api.GroundObject;
 import net.runelite.api.Tile;
 import net.runelite.api.WallObject;
 import com.b0atyguide.overlay.SceneObjects;
@@ -810,9 +812,9 @@ public class PathTracker
 	}
 
 	/** What a way into somewhere offers, beyond what can simply be walked. */
-	private static final String[] ENTRY_ACTIONS = {
+	private static final List<String> ENTRY_ACTIONS = List.of(
 		"Open", "Slash", "Enter", "Unlock", "Pick-lock", "Push"
-	};
+	);
 
 	private static final String EDGE = String.valueOf((char) 92) + "b";
 
@@ -996,7 +998,12 @@ public class PathTracker
 	/** Whether this object offers a way through. */
 	private boolean openable(TileObject object)
 	{
-		return offersAnyAction(object, PASSABLE_ACTIONS);
+		return offersAnyAction(object, crossingActions(object instanceof GroundObject));
+	}
+
+	static List<String> crossingActions(boolean groundObject)
+	{
+		return groundObject ? GROUND_PASSABLE_ACTIONS : PASSABLE_ACTIONS;
 	}
 
 	/**
@@ -1022,7 +1029,7 @@ public class PathTracker
 	 * only the impostor made a visible Open gate name-only rather than an
 	 * actionable collision boundary.
 	 */
-	private boolean offersAnyAction(TileObject object, String[] verbs)
+	private boolean offersAnyAction(TileObject object, List<String> verbs)
 	{
 		if (object == null)
 		{
@@ -1045,7 +1052,7 @@ public class PathTracker
 			|| (resolved != raw && offersAnyAction(resolved, verbs));
 	}
 
-	private static boolean offersAnyAction(ObjectComposition definition, String[] verbs)
+	private static boolean offersAnyAction(ObjectComposition definition, List<String> verbs)
 	{
 		if (definition == null)
 		{
@@ -1068,11 +1075,16 @@ public class PathTracker
 	 * treating it as a shortcut routes the player through a building they were
 	 * not going into.
 	 */
-	private static final String[] PASSABLE_ACTIONS = {
+	private static final List<String> PASSABLE_ACTIONS = List.of(
 		"Open", "Slash", "Pass", "Pass-through", "Go-through", "Walk-through",
 		"Climb-through", "Climb-over", "Climb over", "Climb-under",
-		"Squeeze-through", "Squeeze-past", "Jump-over", "Jump over", "Cross",
-	};
+		"Squeeze-through", "Squeeze-past", "Jump-over", "Jump over", "Cross"
+	);
+
+	// A floor hatch can open to a cellar while the wall beside it stays solid.
+	private static final List<String> GROUND_PASSABLE_ACTIONS = PASSABLE_ACTIONS.stream()
+		.filter(verb -> !"Open".equals(verb))
+		.collect(Collectors.toUnmodifiableList());
 
 	/**
 	 * The ways through, cached until the scene changes.
