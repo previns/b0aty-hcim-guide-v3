@@ -17,6 +17,10 @@ them, and the bank you are on stays in view as you go. The current step's NPC
 or object is outlined in the world with an arrow above it, a route drawn to
 it, and markers on the minimap and world map.
 
+Set **Complete current step** in the plugin settings to choose a shortcut.
+It is unbound by default. With the game focused, press it to tick the current
+step and move to the first unchecked step.
+
 ![Targets highlighted in the world](docs/highlights.png)
 
 *Every match highlighted, not just the nearest one.*

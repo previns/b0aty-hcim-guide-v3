@@ -30,6 +30,7 @@ import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigGroup;
 import net.runelite.client.config.ConfigItem;
 import net.runelite.client.config.ConfigSection;
+import net.runelite.client.config.Keybind;
 import net.runelite.client.config.Range;
 
 /**
@@ -46,6 +47,17 @@ import net.runelite.client.config.Range;
 public interface B0atyGuideConfig extends Config
 {
 	String GROUP = "b0atyguide";
+
+	@ConfigItem(
+		keyName = "completeStepKey",
+		name = "Complete current step",
+		description = "Tick the active step and move to the first unchecked step",
+		position = 0
+	)
+	default Keybind completeStepKey()
+	{
+		return Keybind.NOT_SET;
+	}
 
 	@ConfigSection(
 		name = "Highlights",

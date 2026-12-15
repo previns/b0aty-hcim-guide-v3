@@ -124,9 +124,11 @@ import net.runelite.client.events.ProfileChanged;
 import javax.swing.SwingUtilities;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
+import net.runelite.client.input.KeyManager;
 import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.NavigationButton;
 import net.runelite.client.ui.overlay.OverlayManager;
+import net.runelite.client.util.HotkeyListener;
 import net.runelite.client.util.ImageUtil;
 
 /**
@@ -179,6 +181,22 @@ public class B0atyGuidePlugin extends Plugin
 
 	@Inject
 	private B0atyGuideConfig config;
+
+	@Inject
+	private KeyManager keyManager;
+
+	private final HotkeyListener completeStepKey = new HotkeyListener(() -> config.completeStepKey())
+	{
+		@Override
+		public void hotkeyPressed()
+		{
+			final Step step = currentStep;
+			if (step != null)
+			{
+				onStepToggled(step, true);
+			}
+		}
+	};
 
 	@Inject
 	private Gson gson;
@@ -372,11 +390,14 @@ public class B0atyGuidePlugin extends Plugin
 		}
 
 		selectCurrentStep();
+		keyManager.registerKeyListener(completeStepKey);
 	}
 
 	@Override
 	protected void shutDown()
 	{
+		keyManager.unregisterKeyListener(completeStepKey);
+		completeStepKey.focusLost();
 		progressReady = false;
 		currentStep = null;
 		lastInstruction = null;
